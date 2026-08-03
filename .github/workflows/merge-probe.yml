@@ -1,0 +1,36 @@
+name: merge-probe
+
+# Answers one question: when a stack merges, how many times does each
+# trigger fire? Scoped to experiment/trunk so main is never involved.
+on:
+  push:
+    branches: ['experiment/trunk']
+  pull_request:
+    types: [closed]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report trigger
+        run: |
+          echo "=== PROBE ==="
+          echo "event_name:  $GITHUB_EVENT_NAME"
+          echo "ref:         $GITHUB_REF"
+          echo "sha:         $GITHUB_SHA"
+          echo "run_id:      $GITHUB_RUN_ID"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            echo "before:       $(jq -r .before        "$GITHUB_EVENT_PATH")"
+            echo "after:        $(jq -r .after         "$GITHUB_EVENT_PATH")"
+            echo "created:      $(jq -r .created       "$GITHUB_EVENT_PATH")"
+            echo "forced:       $(jq -r .forced        "$GITHUB_EVENT_PATH")"
+            echo "commit_count: $(jq -r '.commits | length' "$GITHUB_EVENT_PATH")"
+            echo "commits:"
+            jq -r '.commits[] | "  \(.id[0:7])  \(.message | split("\n")[0])"' "$GITHUB_EVENT_PATH"
+          else
+            echo "pr_number:        $(jq -r .number                        "$GITHUB_EVENT_PATH")"
+            echo "merged:           $(jq -r .pull_request.merged           "$GITHUB_EVENT_PATH")"
+            echo "merge_commit_sha: $(jq -r .pull_request.merge_commit_sha "$GITHUB_EVENT_PATH")"
+            echo "base_ref:         $(jq -r .pull_request.base.ref         "$GITHUB_EVENT_PATH")"
+            echo "stack:            $(jq -c .pull_request.stack            "$GITHUB_EVENT_PATH")"
+          fi

@@ -17,6 +17,20 @@ Open any PR in the stack and check three things:
 Then look at the **Checks** tab on a middle PR. CI runs on every layer, including the ones whose
 base branch isn't `main` — no workflow changes needed to make that happen.
 
+## One gotcha worth knowing
+
+This repo's workflow triggers on `pull_request: branches: [main]`, which filters on a PR's **base
+branch**. Only PR #1 targets `main` — the rest target the branch below them. GitHub's stack support
+is supposed to run those workflows for every PR in the stack anyway, and it does.
+
+But when the stack was first created, PRs #2 and #3 showed *no checks at all*. `gh stack submit`
+opens the pull requests and *then* links them into a stack, so their `opened` events were evaluated
+before the stack existed and the base-branch filter excluded them. Closing and reopening each PR
+fired the event again, and CI then ran and passed on both — with the `[main]` filter still in place.
+
+So the documented behaviour is real. Just check your middle PRs actually got checks the first time
+you build a stack, and re-trigger them if they didn't.
+
 ## The stack
 
 One small feature — an in-memory bookmarks API — split on real boundaries instead of shipped as

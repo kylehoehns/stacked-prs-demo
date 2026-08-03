@@ -55,6 +55,15 @@ of them can be reviewed and merged while the fourth is still being written.
 
 That matters more now that coding agents produce changes faster than humans review them.
 
+## Running it
+
+```sh
+./mvnw spring-boot:run
+curl -s localhost:8080/bookmarks | jq
+```
+
+`requests.http` has ready-made requests for the three endpoints if your editor runs them.
+
 ## Build it yourself
 
 ```sh

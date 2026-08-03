@@ -1,0 +1,14 @@
+### Add a bookmark
+POST http://localhost:8080/bookmarks
+Content-Type: application/json
+
+{
+  "title": "Stacked pull requests",
+  "url": "https://gh.io/stacks"
+}
+
+### List bookmarks, newest first
+GET http://localhost:8080/bookmarks
+
+### Fetch one
+GET http://localhost:8080/bookmarks/1
